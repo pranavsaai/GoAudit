@@ -1,0 +1,126 @@
+<ion-menu contentId="main-content" side="start" class="sidebar-menu" menuId="project-overview-menu" aria-label="Project Overview Navigation Menu">
+  <ion-header>
+    <ion-toolbar color="dark">
+      <ion-title class="menu-title">
+        <div class="logo-container">
+          <ion-icon name="document-text-outline" class="logo-icon" aria-hidden="true"></ion-icon>
+          <span class="logo-text">Client Panel</span>
+        </div>
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+  
+  <ion-content class="sidebar-content">
+    <div class="nav-section">
+      <div class="section-header">
+        <span>NAVIGATION</span>
+      </div>
+      
+      <div class="nav-items">
+        <ion-menu-toggle auto-hide="false" *ngFor="let item of navItems; let i = index">
+          <div 
+            class="nav-item" 
+            [style.animation-delay]="(i * 0.1) + 's'"
+            (click)="navigateToPage(item.route, item.title)"
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="'Navigate to ' + item.title"
+            (keyup.enter)="navigateToPage(item.route, item.title)"
+          >
+            <div class="nav-item-content">
+              <div class="icon-container" [style.background-color]="item.color + '20'">
+                <ion-icon [name]="item.icon" [style.color]="item.color" aria-hidden="true"></ion-icon>
+              </div>
+              <span class="nav-text">{{ item.title }}</span>
+              <ion-icon name="chevron-forward-outline" class="chevron" aria-hidden="true"></ion-icon>
+            </div>
+            <div class="nav-item-bg" [style.background-color]="item.color"></div>
+          </div>
+        </ion-menu-toggle>
+      </div>
+    </div>
+    
+    <div class="user-section">
+      <div class="user-info">
+        <div class="user-avatar">
+          <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <div class="user-details">
+          <h4>Project Admin</h4>
+          <p>Project Overview</p>
+        </div>
+      </div>
+    </div>
+  </ion-content>
+</ion-menu>
+
+<div class="ion-page" id="main-content">
+  <ion-header>
+    <ion-toolbar color="primary" class="main-toolbar">
+      <ion-buttons slot="start">
+        <ion-menu-button menu="project-overview-menu" class="menu-btn" aria-label="Toggle navigation menu">
+          <ion-icon name="menu-outline"></ion-icon>
+        </ion-menu-button>
+      </ion-buttons>
+      <ion-title class="main-title">Project Overview</ion-title>
+      <ion-buttons slot="end">
+        <ion-button fill="clear" class="notification-btn" aria-label="Notifications, 3 unread" (click)="navigateToPage('/client/notifications', 'Notifications')">
+          <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
+          <div class="notification-badge">3</div>
+        </ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content class="main-content">
+    <div class="dashboard-container">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12">
+            <ion-card *ngFor="let project of projects$ | async" class="dashboard-card">
+              <ion-card-header>
+                <ion-card-title>{{ project.name }}</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-list>
+                  <ion-item>
+                    <ion-label>Status: {{ project.status | titlecase }}</ion-label>
+                  </ion-item>
+                  <ion-item>
+                    <ion-label>Issues: {{ getIssueCount(project) }} open</ion-label>
+                  </ion-item>
+                  <ion-item *ngIf="project.auditorId">
+                    <ion-label>Auditor: {{ getAuditorName(project.auditorId) }} <span *ngIf="project.auditorChanged" class="auditor-changed">(Auditor changed)</span></ion-label>
+                  </ion-item>
+                  <ion-item *ngIf="project.contractorId">
+                    <ion-label>Contractor: {{ getContractorName(project.contractorId) }}</ion-label>
+                  </ion-item>
+                  <ion-item>
+                    <ion-label>Progress:</ion-label>
+                    <ion-progress-bar [value]="(project.progress || 0) / 100"></ion-progress-bar>
+                  </ion-item>
+                </ion-list>
+                <ion-button (click)="viewDetails(project.id)" color="primary">View Details</ion-button>
+                <ion-button [disabled]="project.status !== 'pending'" (click)="deleteProject(project.id)" color="danger">Delete</ion-button>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="12">
+            <ion-card class="dashboard-card">
+              <ion-card-header>
+                <ion-card-title>Project Status Distribution</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <div class="chart-container">
+                  <canvas #chartCanvas></canvas>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+  </ion-content>
+</div>

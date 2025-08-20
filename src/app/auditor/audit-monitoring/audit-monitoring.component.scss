@@ -1,0 +1,637 @@
+/* Mobile-first, smooth, and modern SCSS styles for the Auditor Panel, aligned with dashboard reference */
+:root {
+  --primary-color: #6200ea; /* Vibrant purple from dashboard */
+  --secondary-color: #bb86fc; /* Lighter purple for gradients */
+  --background-color: #121212; /* Dark background */
+  --card-bg: #1e1e1e; /* Card background */
+  --text-color: #ffffff; /* Primary text color */
+  --text-secondary: #b0b0b0; /* Secondary text color */
+  --accent-color: #03dac6; /* Teal accent for buttons and highlights */
+  --warning-color: #ff9100; /* Warning color for badges */
+  --error-color: #ff5252; /* Error color for high-severity issues */
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.3); /* Subtle shadow */
+  --border-radius: 12px; /* Consistent border radius */
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* Smooth easing */
+}
+
+.sidebar-menu {
+  --width: 280px;
+  --background: #121212;
+  border-right: 1px solid #2a2a2a;
+  
+  .menu-title {
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      
+      .logo-icon {
+        font-size: 28px;
+        color: #ffffff;
+        animation: pulse 2s infinite;
+      }
+      
+      .logo-text {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        color: #ffffff;
+      }
+    }
+  }
+}
+
+.sidebar-content {
+  --background: #121212;
+  
+  .nav-section {
+    padding: 16px 0;
+    
+    .section-header {
+      padding: 0 16px 12px;
+      
+      span {
+        font-size: 12px;
+        font-weight: 600;
+        color: #8a8a8a;
+        letter-spacing: 1px;
+      }
+    }
+    
+    .nav-items {
+      .nav-item {
+        position: relative;
+        margin: 8px 12px;
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: pointer;
+        background: #1e1e1e;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        animation: slideInLeft 0.5s ease-out both;
+        
+        &:hover {
+          transform: translateX(4px);
+          background: #2a2a2a;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+          
+          .nav-item-bg {
+            opacity: 0.15;
+            transform: translateX(0);
+          }
+          
+          .chevron {
+            transform: translateX(3px);
+            opacity: 1;
+          }
+        }
+        
+        .nav-item-content {
+          display: flex;
+          align-items: center;
+          padding: 14px 16px;
+          position: relative;
+          z-index: 2;
+          
+          .icon-container {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            
+            ion-icon {
+              font-size: 20px;
+              color: #ffffff;
+            }
+          }
+          
+          .nav-text {
+            flex: 1;
+            font-size: 16px;
+            font-weight: 500;
+            color: #ffffff;
+          }
+          
+          .chevron {
+            font-size: 16px;
+            color: #8a8a8a;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateX(-3px);
+          }
+        }
+        
+        .nav-item-bg {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          opacity: 0;
+          transform: translateX(-100%);
+          transition: all 0.3s ease;
+          z-index: 1;
+        }
+      }
+    }
+  }
+  
+    .user-section {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: var(--width);
+      padding: 16px;
+      background: #1a1a1a;
+      border-top: 1px solid #2a2a2a;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        .user-avatar {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          background: var(--primary-color);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: var(--shadow);
+
+          ion-icon {
+            font-size: 20px;
+            color: var(--text-color);
+          }
+        }
+
+        .user-details {
+          h4 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-color);
+          }
+
+          p {
+            margin: 4px 0 0;
+            font-size: 12px;
+            color: var(--text-secondary);
+          }
+        }
+      }
+    }
+  }
+
+.main-content {
+  --background: var(--background-color);
+  padding: 16px;
+  font-family: 'Inter', 'Roboto', sans-serif;
+
+  .container {
+    max-width: none;
+    margin: 0;
+    width: 100%;
+    min-height: 100vh;
+  }
+
+  .checklist-card {
+    margin: 16px 0;
+    border-radius: var(--border-radius);
+    background: var(--card-bg);
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    ion-card-header {
+      background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+      padding: 14px 16px;
+
+      .checklist-card-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-color);
+
+        .checklist-icon {
+          font-size: 22px;
+          color: var(--secondary-color);
+        }
+      }
+    }
+
+    ion-card-content {
+      padding: 12px;
+      color: var(--text-color);
+
+      ion-list {
+        background: transparent;
+
+        ion-item {
+          --background: transparent;
+          --border-color: #3a3a3a;
+          margin-bottom: 8px;
+          border-radius: 8px;
+          transition: var(--transition);
+
+          &:hover {
+            --background: #2a2a2a;
+            transform: translateX(2px);
+          }
+
+          ion-label {
+            h4 {
+              font-size: 16px;
+              font-weight: 600;
+              color: var(--text-color);
+            }
+
+            p {
+              font-size: 12px;
+              color: var(--text-secondary);
+              margin: 4px 0 0;
+            }
+          }
+
+          .toggle-arrow {
+            font-size: 20px;
+            color: var(--secondary-color);
+            transition: var(--transition);
+            cursor: pointer;
+          }
+
+          .toggle-arrow.expanded {
+            transform: rotate(180deg);
+          }
+
+          .task-dropdown {
+            margin: 12px 0;
+            padding: 12px;
+            background: #2a2a2a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            ion-select {
+              width: 100%;
+              max-width: 300px;
+              --padding-start: 12px;
+              --padding-end: 12px;
+              border: 1px solid #3a3a3a;
+              border-radius: 8px;
+              background: var(--card-bg);
+              color: var(--text-color);
+            }
+
+            ion-button {
+              --border-radius: 10px;
+              --padding-start: 16px;
+              --padding-end: 16px;
+              --background: var(--accent-color);
+              --color: #121212;
+              height: 40px;
+              font-size: 14px;
+              font-weight: 600;
+            }
+          }
+        }
+      }
+
+      .project-heading {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text-color);
+        margin: 16px 0 8px;
+      }
+
+      .issues-container {
+        margin-top: 12px;
+
+        .issues-list {
+          .issue-item {
+            background: #242424;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 8px;
+            transition: var(--transition);
+            border-left: 4px solid transparent;
+
+            &.high {
+              border-left-color: var(--error-color);
+              background: rgba(255, 82, 82, 0.15);
+            }
+
+            &.medium {
+              border-left-color: var(--warning-color);
+            }
+
+            &.low {
+              border-left-color: var(--accent-color);
+            }
+
+            &:hover {
+              transform: translateY(-1px);
+              box-shadow: var(--shadow);
+              background: #2a2a2a;
+            }
+
+            .issue-header {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 8px;
+
+              .issue-title {
+                font-size: 15px;
+                font-weight: 600;
+                color: var(--text-color);
+                line-height: 1.4;
+              }
+
+              .severity-badge {
+                padding: 6px 12px;
+                border-radius: 16px;
+                font-size: 12px;
+                font-weight: 600;
+                text-transform: uppercase;
+
+                &.high {
+                  background: var(--error-color);
+                  color: var(--text-color);
+                }
+
+                &.medium {
+                  background: var(--warning-color);
+                  color: #121212;
+                }
+
+                &.low {
+                  background: var(--accent-color);
+                  color: #121212;
+                }
+              }
+            }
+
+            .issue-details {
+              margin-bottom: 8px;
+
+              p {
+                font-size: 12px;
+                color: var(--text-secondary);
+                margin: 4px 0;
+              }
+            }
+
+            ion-button {
+              --border-radius: 10px;
+              --padding-start: 12px;
+              --padding-end: 12px;
+              --background: var(--accent-color);
+              --color: #121212;
+              height: 32px;
+              font-size: 12px;
+              font-weight: 600;
+            }
+          }
+
+          .no-issues {
+            font-size: 14px;
+            color: #8a8a8a;
+            text-align: center;
+            padding: 12px;
+            background: #1e1e1e;
+            border-radius: 8px;
+          }
+        }
+      }
+    }
+  }
+}
+
+.table-header {
+  background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+  color: var(--text-color);
+  font-weight: 700;
+  padding: 14px 16px;
+  border-radius: var(--border-radius) var(--border-radius) 0 0;
+
+  ion-col {
+    display: flex;
+    align-items: center;
+    justify-content: left;
+    text-align: left;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+
+    &:last-child {
+      border-right: none;
+    }
+  }
+}
+
+.table-row {
+  border-bottom: 1px solid #3a3a3a;
+  transition: var(--transition);
+
+  &:nth-child(even) {
+    background: #242424;
+  }
+
+  &:hover {
+    background: #2a2a2a;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+  }
+
+  ion-col {
+    display: flex;
+    align-items: center;
+    justify-content: left;
+    text-align: left;
+    padding: 14px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-color);
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+
+    &:last-child {
+      border-right: none;
+    }
+
+    white-space: normal;
+    word-break: break-word;
+  }
+}
+
+/* Animations */
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .sidebar-menu {
+    --width: 100%;
+  }
+
+  .main-content {
+    padding: 12px;
+
+    .container {
+      padding: 0 8px;
+    }
+
+    .checklist-card {
+      margin: 12px 0;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar-menu {
+    --width: 100%;
+
+    .sidebar-content {
+      .nav-section {
+        padding: 12px;
+
+        .nav-items {
+          .nav-item {
+            .nav-item-content {
+              padding: 12px;
+
+              .icon-container {
+                width: 36px;
+                height: 36px;
+
+                ion-icon {
+                  font-size: 18px;
+                }
+              }
+
+              .nav-text {
+                font-size: 14px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .main-content {
+    .checklist-card {
+      ion-card-header {
+        .checklist-card-title {
+          font-size: 16px;
+
+          .checklist-icon {
+            font-size: 20px;
+          }
+        }
+      }
+
+      ion-card-content {
+        ion-list {
+          ion-item {
+            ion-label {
+              h4 {
+                font-size: 14px;
+              }
+
+              p {
+                font-size: 11px;
+              }
+            }
+
+            .task-dropdown {
+              flex-direction: column;
+              align-items: stretch;
+
+              ion-select {
+                max-width: 100%;
+              }
+
+              ion-button {
+                margin-top: 8px;
+              }
+            }
+          }
+        }
+
+        .issues-container {
+          .issues-list {
+            .issue-item {
+              .issue-header {
+                .issue-title {
+                  font-size: 13px;
+                }
+
+                .severity-badge {
+                  font-size: 10px;
+                  padding: 4px 8px;
+                }
+              }
+
+              .issue-details {
+                p {
+                  font-size: 11px;
+                }
+              }
+
+              ion-button {
+                height: 28px;
+                font-size: 11px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .table-header ion-col,
+  .table-row ion-col {
+    font-size: 12px;
+    padding: 10px;
+  }
+}

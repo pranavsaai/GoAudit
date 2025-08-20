@@ -1,0 +1,72 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Contractor Management</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+
+<ion-content class="ion-padding">
+  <h2>Projects Assigned</h2>
+  <ion-accordion-group>
+    <ion-accordion *ngFor="let project of projects$ | async" [value]="project.id">
+      <ion-item slot="header" class="accordion-header">
+        <ion-label>{{ project.name }}</ion-label>
+        <ion-icon
+          [name]="expandedProjects[project.id] ? 'chevron-up-outline' : 'chevron-down-outline'"
+          slot="end"
+          (click)="toggleProjectDetails(project.id)"
+          [attr.aria-label]="expandedProjects[project.id] ? 'Collapse project details' : 'Expand project details'"
+        ></ion-icon>
+      </ion-item>
+      <ion-card slot="content" class="project-details">
+        <ion-card-content>
+          <ion-list>
+            <ion-item>
+              <ion-label>Scope: {{ project.scope }}</ion-label>
+            </ion-item>
+            <ion-item>
+              <ion-label>Budget: ${{ project.budget }}</ion-label>
+            </ion-item>
+            <ion-item>
+              <ion-label>Timeline: {{ project.timeline }}</ion-label>
+            </ion-item>
+            <ion-item>
+              <ion-label>Status: {{ project.status | titlecase }}</ion-label>
+            </ion-item>
+            <ion-item>
+              <ion-label>Assigned Contractor: {{ project.contractorName || (getContractorName(project.contractorId) | async) }}</ion-label>
+            </ion-item>
+            <ion-item *ngIf="!project.contractorId">
+              <ion-label>
+                Select Contractor:
+                <ion-select
+                  [(ngModel)]="selectedContractors[project.id]"
+                  placeholder="Choose a contractor"
+                  [attr.aria-label]="'Select contractor for ' + project.name"
+                >
+                  <ion-select-option
+                    *ngFor="let contractor of loggedInContractors$ | async"
+                    [value]="contractor.id"
+                    [disabled]="contractor.status !== 'available'"
+                  >
+                    {{ contractor.name }} ({{ contractor.expertise }}, Rating: {{ contractor.rating }}/5)
+                  </ion-select-option>
+                </ion-select>
+              </ion-label>
+            </ion-item>
+          </ion-list>
+          <ion-button
+            *ngIf="!project.contractorId"
+            expand="block"
+            (click)="assignContractor(project.id)"
+            [disabled]="isChooseButtonDisabled(project)"
+            [attr.aria-label]="'Assign contractor to ' + project.name"
+          >
+            <ion-spinner *ngIf="isAssigning[project.id]" name="dots" slot="start"></ion-spinner>
+            Choose
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+    </ion-accordion>
+  </ion-accordion-group>
+</ion-content>

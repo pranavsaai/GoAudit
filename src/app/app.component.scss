@@ -1,0 +1,11 @@
+/* Minimal styles for the root app component */
+:host {
+  display: block;
+  height: 100%;
+}
+
+/* Ensure ion-app fills the viewport */
+ion-app {
+  height: 100%;
+  font-family: 'Roboto', sans-serif; /* Matches project’s font */
+}

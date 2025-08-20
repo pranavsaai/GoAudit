@@ -1,0 +1,220 @@
+<ion-menu contentId="main-content" side="start" class="sidebar-menu" menuId="contractor-menu" aria-label="Contractor Navigation Menu">
+  <ion-header>
+    <ion-toolbar color="dark">
+      <ion-title class="menu-title">
+        <div class="logo-container">
+          <ion-icon name="hammer-outline" class="logo-icon" aria-hidden="true"></ion-icon>
+          <span class="logo-text">Contractor Portal</span>
+        </div>
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+  
+  <ion-content class="sidebar-content">
+    <div class="nav-section">
+      <div class="section-header">
+        <span>NAVIGATION</span>
+      </div>
+      
+      <div class="nav-items">
+        <ion-menu-toggle auto-hide="false" *ngFor="let item of navItems; let i = index">
+          <div 
+            class="nav-item" 
+            [style.animation-delay]="(i * 0.1) + 's'"
+            (click)="navigateToPage(item.route, item.title)"
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="'Navigate to ' + item.title"
+            (keyup.enter)="navigateToPage(item.route, item.title)"
+          >
+            <div class="nav-item-content">
+              <div class="icon-container" [style.background-color]="item.color + '20'">
+                <ion-icon [name]="item.icon" [style.color]="item.color" aria-hidden="true"></ion-icon>
+              </div>
+              <span class="nav-text">{{ item.title }}</span>
+              <ion-icon name="chevron-forward-outline" class="chevron" aria-hidden="true"></ion-icon>
+            </div>
+            <div class="nav-item-bg" [style.background-color]="item.color"></div>
+          </div>
+        </ion-menu-toggle>
+      </div>
+    </div>
+    
+    <div class="user-section">
+      <div class="user-info">
+        <div class="user-avatar">
+          <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <div class="user-details">
+          <h4>{{ username || 'Contractor' }}</h4>
+          <p>Contractor Portal</p>
+        </div>
+      </div>
+    </div>
+  </ion-content>
+</ion-menu>
+
+<div class="ion-page" id="main-content">
+  <ion-header>
+    <ion-toolbar color="primary" class="main-toolbar">
+      <ion-buttons slot="start">
+        <ion-menu-button menu="contractor-menu" class="menu-btn" aria-label="Toggle navigation menu">
+          <ion-icon name="menu-outline"></ion-icon>
+        </ion-menu-button>
+      </ion-buttons>
+      <ion-title>Communication</ion-title>
+      <ion-buttons slot="end">
+        <ion-button fill="clear" class="notification-btn" aria-label="Notifications, {{ unreadCount$ | async }} unread" (click)="navigateToPage('/contractor/communication', 'Communication')">
+          <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
+          <div class="notification-badge">{{ unreadCount$ | async }}</div>
+        </ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content class="main-content">
+    <div class="dashboard-container">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12">
+            <ion-card class="dashboard-card">
+              <ion-card-header>
+                <ion-card-title>Notifications</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-list>
+                  <ion-item *ngFor="let notification of notifications$ | async" class="notification-item">
+                    <ion-label>
+                      <h3>{{ notification.message }}</h3>
+                      <p>{{ notification.date | date:'medium' }} from {{ notification.senderName || notification.sender }}</p>
+                    </ion-label>
+                  </ion-item>
+                  <ion-item *ngIf="!(notifications$ | async)?.length">
+                    <ion-label>No new notifications</ion-label>
+                  </ion-item>
+                </ion-list>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+          <ion-col size="12">
+            <ion-card class="dashboard-card">
+              <ion-card-header>
+                <ion-card-title>Send Messages</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-item>
+                  <ion-label position="stacked">Select Auditor</ion-label>
+                  <ion-select [(ngModel)]="selectedAuditorId" placeholder="Choose an auditor" aria-label="Select auditor to message" (ionChange)="onAuditorChange()">
+                    <ion-select-option *ngFor="let auditor of auditors$ | async" [value]="auditor.id">
+                      {{ auditor.name }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+                <ion-item>
+                  <ion-label position="stacked">Message</ion-label>
+                  <ion-textarea #messageContent placeholder="Send a message to auditor" [(ngModel)]="newMessage"></ion-textarea>
+                </ion-item>
+                <ion-item>
+                  <label>
+                    <ion-label position="stacked">Attach File</ion-label>
+                    <input 
+                      #fileInput 
+                      type="file" 
+                      multiple 
+                      accept="image/*,application/pdf" 
+                      class="file-input"
+                      (change)="uploadDocument($event)">
+                  </label>
+                </ion-item>
+                <ion-button expand="block" (click)="sendMessage(newMessage)" [disabled]="isSendDisabled()" aria-label="Send message">
+                  <ion-icon name="paper-plane-outline" slot="start"></ion-icon>
+                  Send
+                </ion-button>
+                <ion-list>
+                  <ion-item *ngFor="let sentMessage of sentMessages" class="message-item sent">
+                    <ion-label>
+                      <h3>{{ sentMessage.message }}</h3>
+                      <p>{{ sentMessage.date | date:'medium' }} to {{ sentMessage.recipientName || 'Auditor' }}</p>
+                      <p *ngIf="sentMessage.attachments?.length">Attachments: <a *ngFor="let attach of sentMessage.attachments" [href]="attach" target="_blank">{{ attach.split('/').pop() }}</a></p>
+                    </ion-label>
+                  </ion-item>
+                  <ion-item *ngIf="!sentMessages.length">
+                    <ion-label>No sent messages yet</ion-label>
+                  </ion-item>
+                </ion-list>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+          <ion-col size="12">
+            <ion-card class="dashboard-card">
+              <ion-card-header>
+                <ion-card-title>Inbox Messages</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-list>
+                  <ion-item *ngFor="let inboxMessage of inboxMessages" class="message-item inbox">
+                    <ion-label>
+                      <h3>{{ inboxMessage.message }}</h3>
+                      <p>{{ inboxMessage.date | date:'medium' }} from {{ inboxMessage.senderName || 'Auditor' }}</p>
+                      <p *ngIf="inboxMessage.attachments?.length">Attachments: <a *ngFor="let attach of inboxMessage.attachments" [href]="attach" target="_blank">{{ attach.split('/').pop() }}</a></p>
+                    </ion-label>
+                  </ion-item>
+                  <ion-item *ngIf="!inboxMessages.length">
+                    <ion-label>No received messages yet</ion-label>
+                  </ion-item>
+                </ion-list>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+          <ion-col size="12">
+            <ion-card class="dashboard-card">
+              <ion-card-header>
+                <ion-card-title>Completed Project Files</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-list>
+                  <ion-item *ngFor="let project of activeProjects$ | async" class="project-item">
+                    <ion-label>
+                      <h3>Project ID: {{ project.id }}</h3>
+                      <p>Name: {{ project.name }}</p>
+                      <p>Status: {{ project.status | titlecase }}</p>
+                      <p *ngIf="project.documents?.length">Documents: 
+                        <span *ngFor="let doc of project.documents">
+                          <a [href]="doc" target="_blank">{{ doc.split('/').pop() }}</a>
+                          <span *ngIf="isDocumentApproved(project, doc)" class="approval-status"> - Auditor Accepted</span>
+                          <span *ngIf="getDocumentRejectionReason(project, doc)" class="rejection-status"> - Auditor Rejected: {{ getDocumentRejectionReason(project, doc) }}</span>
+                        </span>
+                      </p>
+                      <ion-item *ngIf="project.auditorId">
+                        <label>
+                          <ion-label position="stacked">Attach File for Project {{ project.id }}</ion-label>
+                          <input 
+                            #projectFileInput 
+                            type="file" 
+                            accept="image/*,application/pdf" 
+                            class="file-input"
+                            (change)="uploadProjectDocument($event, project.id, project.auditorId!)"
+                            [id]="'project-file-' + project.id">
+                        </label>
+                      </ion-item>
+                      <ion-button *ngIf="project.auditorId" expand="block" (click)="sendProjectDocument(project.id, project.auditorId!)" [disabled]="isProjectSendDisabled(project.id)" aria-label="Send document for project {{ project.id }}">
+                        <ion-icon name="paper-plane-outline" slot="start"></ion-icon>
+                        Send Document
+                      </ion-button>
+                      <ion-item *ngIf="!project.auditorId">
+                        <ion-label>No auditor assigned to this project</ion-label>
+                      </ion-item>
+                    </ion-label>
+                  </ion-item>
+                  <ion-item *ngIf="!(activeProjects$ | async)?.length">
+                    <ion-label>No active projects available</ion-label>
+                  </ion-item>
+                </ion-list>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+  </ion-content>
+</div>

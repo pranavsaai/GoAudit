@@ -1,0 +1,184 @@
+<ion-menu contentId="main-content" side="start" class="sidebar-menu" menuId="payment-menu" aria-label="Payment Navigation Menu">
+  <ion-header>
+    <ion-toolbar color="dark">
+      <ion-title class="menu-title">
+        <div class="logo-container">
+          <ion-icon name="document-text-outline" class="logo-icon" aria-hidden="true"></ion-icon>
+          <span class="logo-text">Contractor Panel</span>
+        </div>
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+  
+  <ion-content class="sidebar-content">
+    <div class="nav-section">
+      <div class="section-header">
+        <span>NAVIGATION</span>
+      </div>
+      
+      <div class="nav-items">
+        <ion-menu-toggle auto-hide="false" *ngFor="let item of navItems; let i = index">
+          <div 
+            class="nav-item" 
+            [style.animation-delay]="(i * 0.1) + 's'"
+            (click)="navigateToPage(item.route, item.title)"
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="'Navigate to ' + item.title"
+            (keyup.enter)="navigateToPage(item.route, item.title)"
+          >
+            <div class="nav-item-content">
+              <div class="icon-container" [style.background-color]="item.color + '20'">
+                <ion-icon [name]="item.icon" [style.color]="item.color" aria-hidden="true"></ion-icon>
+              </div>
+              <span class="nav-text">{{ item.title }}</span>
+              <ion-icon name="chevron-forward-outline" class="chevron" aria-hidden="true"></ion-icon>
+            </div>
+            <div class="nav-item-bg" [style.background-color]="item.color"></div>
+          </div>
+        </ion-menu-toggle>
+      </div>
+    </div>
+    
+    <div class="user-section">
+      <div class="user-info">
+        <div class="user-avatar">
+          <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <div class="user-details">
+          <h4>Payment Admin</h4>
+          <p>Payment Management</p>
+        </div>
+      </div>
+    </div>
+  </ion-content>
+</ion-menu>
+
+<div class="ion-page" id="main-content">
+  <ion-header>
+    <ion-toolbar color="primary" class="main-toolbar">
+      <ion-buttons slot="start">
+        <ion-menu-button menu="payment-menu" class="menu-btn" aria-label="Toggle navigation menu">
+          <ion-icon name="menu-outline"></ion-icon>
+        </ion-menu-button>
+      </ion-buttons>
+      <ion-title class="main-title">Payments</ion-title>
+      <ion-buttons slot="end">
+        <ion-button fill="clear" class="notification-btn" aria-label="Notifications, {{ notificationCount }} unread" (click)="openNotifications()">
+          <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
+          <div class="notification-badge">{{ notificationCount }}</div>
+        </ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content class="main-content">
+    <div class="dashboard-container">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <ion-card class="dashboard-card">
+              <ion-card-header>
+                <ion-card-title>Payment Gateway</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-list>
+                  <ion-item *ngFor="let payment of payments$ | async">
+                    <ion-label>
+                      <h3>Payment ID: {{ payment.id }}</h3>
+                      <p>Amount: ${{ payment.amount }}</p>
+                      <p>Status: {{ payment.status | titlecase }}</p>
+                      <p *ngIf="payment.milestone">Milestone: {{ payment.milestone }}</p>
+                    </ion-label>
+                    <ion-button *ngIf="payment.status === 'pending'" (click)="approvePayment(payment.id)" color="success">Approve</ion-button>
+                    <ion-button *ngIf="payment.status === 'pending'" (click)="rejectPayment(payment.id)" color="danger">Reject</ion-button>
+                  </ion-item>
+                  <ion-item *ngIf="!(payments$ | async)?.length">
+                    <ion-label>No payments available</ion-label>
+                  </ion-item>
+                </ion-list>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+          <ion-col size="12" size-md="6">
+            <ion-card class="dashboard-card">
+              <ion-card-header>
+                <ion-card-title>Budget Tracker</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ngx-charts-pie-chart [results]="budgetData$ | async" [legend]="true" [labels]="true" [doughnut]="true" [arcWidth]="0.4" [gradient]="true"></ngx-charts-pie-chart>
+                <p *ngIf="!(budgetData$ | async)?.length" class="no-data">No budget data available</p>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <ion-card class="dashboard-card">
+              <ion-card-header>
+                <ion-card-title>Invoice Management</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-list>
+                  <ng-container *ngFor="let payment of payments$ | async">
+                    <ion-item *ngIf="payment.invoiceUrl">
+                      <ion-label>
+                        <h3>Invoice ID: {{ payment.id }}</h3>
+                        <p>Amount: ${{ payment.amount }}</p>
+                        <p>Date: {{ payment.date || 'N/A' }}</p>
+                      </ion-label>
+                      <ion-button (click)="downloadInvoice(payment.id)" aria-label="Download invoice">
+                        <ion-icon name="download-outline" slot="start" aria-hidden="true"></ion-icon>
+                        Download
+                      </ion-button>
+                    </ion-item>
+                  </ng-container>
+                  <ion-item *ngIf="!hasInvoices(payments$ | async)">
+                    <ion-label>No invoices available</ion-label>
+                  </ion-item>
+                </ion-list>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+          <ion-col size="12" size-md="6">
+            <ion-card class="dashboard-card">
+              <ion-card-header>
+                <ion-card-title>Approval Workflow</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-list>
+                  <ng-container *ngFor="let report of reports$ | async">
+                    <ion-item *ngIf="report.status === 'pending'">
+                      <ion-label>
+                        <h3>{{ report.type | titlecase }}: {{ report.id }}</h3>
+                        <p>Project: {{ report.projectId }}</p>
+                        <p>Status: {{ report.status }}</p>
+                      </ion-label>
+                      <ion-button (click)="approveReport(report.id)" color="success">Approve</ion-button>
+                      <ion-button (click)="rejectReport(report.id)" color="danger">Reject</ion-button>
+                      <ion-button (click)="requestRevision(report.id)" color="warning">Request Revision</ion-button>
+                    </ion-item>
+                  </ng-container>
+                  <ion-item *ngIf="!hasPendingReports(reports$ | async)">
+                    <ion-label>No pending approvals</ion-label>
+                  </ion-item>
+                </ion-list>
+                <ion-item>
+                  <ion-label>Feedback:</ion-label>
+                  <ion-input [(ngModel)]="feedback" placeholder="Enter feedback (max 500 chars)" maxlength="500" clearInput></ion-input>
+                </ion-item>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+        <ion-alert
+          [isOpen]="isAlertOpen"
+          header="Confirm Payment Release"
+          message="Are you sure you want to release this payment?"
+          [buttons]="alertButtons"
+          (didDismiss)="isAlertOpen = false"
+        ></ion-alert>
+      </ion-grid>
+    </div>
+  </ion-content>
+</div>

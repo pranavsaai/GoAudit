@@ -1,0 +1,256 @@
+<ion-menu contentId="main-content" side="start" class="sidebar-menu">
+  <ion-header>
+    <ion-toolbar color="dark">
+      <ion-title class="menu-title">
+        <div class="logo-container">
+          <ion-icon name="document-text-outline" class="logo-icon"></ion-icon>
+          <span class="logo-text">Auditor Panel</span>
+        </div>
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+  
+  <ion-content class="sidebar-content">
+    <div class="nav-section">
+      <div class="section-header">
+        <span>NAVIGATION</span>
+      </div>
+      
+      <div class="nav-items">
+        <ion-menu-toggle auto-hide="false" *ngFor="let item of navItems; let i = index">
+          <div 
+            class="nav-item" 
+            [style.animation-delay]="(i * 0.1) + 's'"
+            (click)="navigateToPage(item.route, item.title)"
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="'Navigate to ' + item.title"
+            (keyup.enter)="navigateToPage(item.route, item.title)"
+          >
+            <div class="nav-item-content">
+              <div class="icon-container" [style.background-color]="item.color + '20'">
+                <ion-icon [name]="item.icon" [style.color]="item.color"></ion-icon>
+              </div>
+              <span class="nav-text">{{ item.title }}</span>
+              <ion-icon name="chevron-forward-outline" class="chevron"></ion-icon>
+            </div>
+            <div class="nav-item-bg" [style.background-color]="item.color"></div>
+          </div>
+        </ion-menu-toggle>
+      </div>
+    </div>
+    
+    <div class="user-section">
+      <div class="user-info">
+        <div class="user-avatar">
+          <ion-icon name="person-outline"></ion-icon>
+        </div>
+        <div class="user-details">
+          <h4>{{ username || 'Senior Auditor' }}</h4>
+          <p>Audit Department</p>
+          <p class="current-time">Last Updated: {{ currentDateTime | date:'shortTime' }} IST</p>
+        </div>
+      </div>
+    </div>
+  </ion-content>
+</ion-menu>
+
+<div class="ion-page" id="main-content">
+  <ion-header>
+    <ion-toolbar color="primary" class="main-toolbar">
+      <ion-buttons slot="start">
+        <ion-menu-button class="menu-btn" aria-label="Toggle navigation menu">
+          <ion-icon name="menu-outline"></ion-icon>
+        </ion-menu-button>
+      </ion-buttons>
+      <ion-title class="main-title">Auditor Dashboard</ion-title>
+      <ion-buttons slot="end">
+        <ion-button fill="clear" class="user-btn" aria-label="User profile">
+          <span>Welcome, {{ username || 'Guest' }}</span>
+        </ion-button>
+        <ion-button fill="clear" class="notification-btn" aria-label="Notifications" (click)="navigateToPage('/auditor/communication', 'Communication')">
+          <ion-icon name="notifications-outline"></ion-icon>
+          <div class="notification-badge" *ngIf="(taskAlerts$ | async)?.length">{{ (taskAlerts$ | async)?.length }}</div>
+        </ion-button>
+        <ion-button fill="clear" (click)="logout()" aria-label="Logout">
+          <ion-icon name="log-out-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content class="main-content">
+    <div class="dashboard-container">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <ion-card class="dashboard-card project-card">
+              <ion-card-header>
+                <ion-card-title>
+                  <ion-icon name="folder-outline" class="card-icon"></ion-icon>
+                  Project Summary
+                </ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-list class="project-list">
+                  <ion-item *ngFor="let project of projects$ | async" class="project-item" (click)="navigateToProjectReview(project.id)">
+                    <ion-label>
+                      <h2>{{ project.name }}</h2>
+                      <p class="status-badge" [class]="'status-' + project.status">
+                        {{ project.status | titlecase }}
+                      </p>
+                    </ion-label>
+                  </ion-item>
+                </ion-list>
+                <ion-button 
+                  expand="block" 
+                  class="action-button"
+                  (click)="navigateToPage('/auditor/project-review', 'Project Review')"
+                >
+                  <ion-icon name="eye-outline" slot="start"></ion-icon>
+                  Review Projects
+                </ion-button>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+          
+          <ion-col size="12" size-md="6">
+            <ion-card class="dashboard-card metrics-card">
+              <ion-card-header>
+                <ion-card-title>
+                  <ion-icon name="analytics-outline" class="card-icon"></ion-icon>
+                  Performance Metrics
+                </ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <div class="chart-container">
+                  <ngx-charts-pie-chart 
+                    [results]="chartData$ | async" 
+                    [legend]="true" 
+                    [labels]="true"
+                    [doughnut]="true"
+                    [arcWidth]="0.4"
+                    [gradient]="true"
+                  ></ngx-charts-pie-chart>
+                  <div *ngIf="!(chartData$ | async)?.length" class="no-data">
+                    No task data available. Assign tasks to see metrics.
+                  </div>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+        
+        <ion-row>
+          <ion-col size="12">
+            <ion-card class="dashboard-card alerts-card">
+              <ion-card-header>
+                <ion-card-title>
+                  <ion-icon name="alert-circle-outline" class="card-icon"></ion-icon>
+                  Task Alerts
+                </ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-list class="alerts-list">
+                  <ion-item 
+                    *ngFor="let notification of taskAlerts$ | async" 
+                    class="alert-item" 
+                    [class.unread]="!notification.read"
+                    (click)="handleNotification(notification)"
+                  >
+                    <div class="alert-indicator" slot="start" [class.read]="notification.read"></div>
+                    <ion-label>
+                      <h3>{{ notification.message }}</h3>
+                      <p class="alert-details">
+                        Type: {{ notification.type | titlecase }} | 
+                        Project: {{ notification.projectId }} | 
+                        Date: {{ notification.date | date:'medium' }}
+                      </p>
+                      <p *ngIf="notification.taskId">Task ID: {{ notification.taskId }}</p>
+                      <p *ngIf="notification.issueId">Issue ID: {{ notification.issueId }}</p>
+                    </ion-label>
+                    <ion-button 
+                      *ngIf="!notification.read" 
+                      slot="end" 
+                      (click)="markAsRead(notification.id); $event.stopPropagation()" 
+                      fill="clear" 
+                      color="success"
+                    >
+                      <ion-icon name="checkmark-outline"></ion-icon>
+                    </ion-button>
+                  </ion-item>
+                  <div *ngIf="!(taskAlerts$ | async)?.length" class="no-data">
+                    No new tasks or issues available.
+                  </div>
+                </ion-list>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+
+        <ion-row>
+          <ion-col size="12">
+            <ion-card class="dashboard-card operations-table">
+              <ion-card-header>
+                <ion-card-title>
+                  <ion-icon name="document-text-outline" class="card-icon"></ion-icon>
+                  Operations Overview
+                </ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-grid>
+                  <ion-row class="table-header">
+                    <ion-col size="2">Project</ion-col>
+                    <ion-col size="2">Client Name</ion-col>
+                    <ion-col size="2">Assigned Contractor</ion-col>
+                    <ion-col size="2">Contractor ID</ion-col>
+                    <ion-col size="2">Reported File (Client)</ion-col>
+                    <ion-col size="2">Auditor File</ion-col>
+                  </ion-row>
+                  <ion-row *ngFor="let project of projects$ | async" class="table-row">
+                    <ion-col size="2">{{ project.name }}</ion-col>
+                    <ion-col size="2">Client {{ project.id }}</ion-col>
+                    <ion-col size="2">{{ project.contractorId ? 'Contractor ' + project.contractorId : 'N/A' }}</ion-col>
+                    <ion-col size="2">{{ project.contractorId || 'N/A' }}</ion-col>
+                    <ion-col size="2">{{ (project.documents && project.documents[0]) ? project.documents[0].split('?desc=')[0] : 'N/A' }}</ion-col>
+                    <ion-col size="2">{{ (project.reports && project.reports[0]) ? project.reports[0].url : 'N/A' }}</ion-col>
+                  </ion-row>
+                  <ion-row *ngIf="!(projects$ | async)?.length">
+                    <ion-col size="14" class="no-data">No projects available.</ion-col>
+                  </ion-row>
+                </ion-grid>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+
+        <ion-row>
+          <ion-col size="12">
+            <ion-card class="dashboard-card quick-links-card">
+              <ion-card-header>
+                <ion-card-title>
+                  <ion-icon name="link-outline" class="card-icon"></ion-icon>
+                  Quick Links
+                </ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-button expand="block" (click)="navigateToPage('/auditor/contractor-management', 'Contractor Management')">
+                  <ion-icon name="people-outline" slot="start"></ion-icon>
+                  Manage Contractors
+                </ion-button>
+                <ion-button expand="block" (click)="navigateToPage('/auditor/audit-monitoring', 'Audit Monitoring')">
+                  <ion-icon name="eye-outline" slot="start"></ion-icon>
+                  Monitor Audits
+                </ion-button>
+                <ion-button expand="block" (click)="navigateToPage('/auditor/site-visit', 'Site Visit')">
+                  <ion-icon name="location-outline" slot="start"></ion-icon>
+                  Schedule Site Visit
+                </ion-button>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+  </ion-content>
+</div>

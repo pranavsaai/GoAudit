@@ -1,0 +1,31 @@
+<ion-content [fullscreen]="true" class="ion-padding" [@fadeIn]="state">
+  <div class="signup-container">
+    <h1 class="ion-text-center">Sign Up</h1>
+    <form [formGroup]="signupForm" (ngSubmit)="onSignup()">
+      <ion-item>
+        <ion-icon name="person-outline" slot="start"></ion-icon>
+        <ion-input id="username" formControlName="username" type="text" placeholder="Enter username" clearInput></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-icon name="lock-closed-outline" slot="start"></ion-icon>
+        <ion-input id="password" formControlName="password" type="password" placeholder="Enter password" clearInput></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-icon name="shield-outline" slot="start"></ion-icon>
+        <ion-select id="role" formControlName="role" placeholder="Select Role" interface="popover">
+          <ion-select-option value="client">Client</ion-select-option>
+          <ion-select-option value="auditor">Auditor</ion-select-option>
+          <ion-select-option value="contractor">Contractor</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-text color="danger" *ngIf="errorMessage" class="ion-margin-top">
+        <p>{{ errorMessage }}</p>
+      </ion-text>
+      <ion-button expand="block" type="submit" [disabled]="signupForm.invalid" class="ion-margin-top">
+        <ion-icon name="person-add-outline" slot="start"></ion-icon>
+        Sign Up
+      </ion-button>
+    </form>
+    <p class="ion-text-center ion-margin-top">Already have an account? <a routerLink="/login">Login</a></p>
+  </div>
+</ion-content>

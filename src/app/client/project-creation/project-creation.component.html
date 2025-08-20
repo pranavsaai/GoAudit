@@ -1,0 +1,128 @@
+<ion-menu contentId="main-content" side="start" class="sidebar-menu" menuId="project-creation-menu" aria-label="Project Creation Navigation Menu">
+  <ion-header>
+    <ion-toolbar color="dark">
+      <ion-title class="menu-title">
+        <div class="logo-container">
+          <ion-icon name="document-text-outline" class="logo-icon" aria-hidden="true"></ion-icon>
+          <span class="logo-text">Client Panel</span>
+        </div>
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+  
+  <ion-content class="sidebar-content">
+    <div class="nav-section">
+      <div class="section-header">
+        <span>NAVIGATION</span>
+      </div>
+      
+      <div class="nav-items">
+        <ion-menu-toggle auto-hide="false" *ngFor="let item of navItems; let i = index">
+          <div 
+            class="nav-item" 
+            [style.animation-delay]="(i * 0.1) + 's'"
+            (click)="navigateToPage(item.route, item.title)"
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="'Navigate to ' + item.title"
+            (keyup.enter)="navigateToPage(item.route, item.title)"
+          >
+            <div class="nav-item-content">
+              <div class="icon-container" [style.background-color]="item.color + '20'">
+                <ion-icon [name]="item.icon" [style.color]="item.color" aria-hidden="true"></ion-icon>
+              </div>
+              <span class="nav-text">{{ item.title }}</span>
+              <ion-icon name="chevron-forward-outline" class="chevron" aria-hidden="true"></ion-icon>
+            </div>
+            <div class="nav-item-bg" [style.background-color]="item.color"></div>
+          </div>
+        </ion-menu-toggle>
+      </div>
+    </div>
+    
+    <div class="user-section">
+      <div class="user-info">
+        <div class="user-avatar">
+          <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <div class="user-details">
+          <h4>Project Admin</h4>
+          <p>Project Creation</p>
+        </div>
+      </div>
+    </div>
+  </ion-content>
+</ion-menu>
+
+<div class="ion-page" id="main-content">
+  <ion-header>
+    <ion-toolbar color="primary" class="main-toolbar">
+      <ion-buttons slot="start">
+        <ion-menu-button menu="project-creation-menu" class="menu-btn" aria-label="Toggle navigation menu">
+          <ion-icon name="menu-outline"></ion-icon>
+        </ion-menu-button>
+      </ion-buttons>
+      <ion-title class="main-title">Project Creation</ion-title>
+      <ion-buttons slot="end">
+        <ion-button fill="clear" class="notification-btn" aria-label="Notifications, 3 unread" (click)="navigateToPage('/client/notifications', 'Notifications')">
+          <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
+          <div class="notification-badge">3</div>
+        </ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content class="main-content">
+    <div class="dashboard-container">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-md="6" offset-md="3">
+            <ion-card class="dashboard-card">
+              <ion-card-header>
+                <ion-card-title>Create New Project</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <form (ngSubmit)="createProject()" [formGroup]="projectForm">
+                  <ion-list>
+                    <ion-item>
+                      <ion-label position="stacked">Project Name</ion-label>
+                      <ion-input formControlName="name" type="text" placeholder="Enter project name"></ion-input>
+                    </ion-item>
+                    <ion-item>
+                      <ion-label position="stacked">Scope</ion-label>
+                      <ion-input formControlName="scope" type="text" placeholder="Enter scope"></ion-input>
+                    </ion-item>
+                    <ion-item>
+                      <ion-label position="stacked">Budget ($)</ion-label>
+                      <ion-input formControlName="budget" type="number" placeholder="Enter budget" min="1"></ion-input>
+                    </ion-item>
+                    <ion-item>
+                      <ion-label position="stacked">Timeline</ion-label>
+                      <ion-input formControlName="timeline" type="text" placeholder="e.g., 2025-08-01 to 2025-12-31"></ion-input>
+                    </ion-item>
+                    <ion-item>
+                      <ion-label position="stacked">Location</ion-label>
+                      <ion-input formControlName="location" type="text" placeholder="Enter location"></ion-input>
+                    </ion-item>
+                    <ion-item *ngFor="let field of additionalFields">
+                      <ion-label position="stacked">{{ field.label }}</ion-label>
+                      <ion-input [formControlName]="field.name" [type]="field.type" [placeholder]="field.placeholder"></ion-input>
+                    </ion-item>
+                  </ion-list>
+                  <ion-button expand="block" type="submit" [disabled]="!projectForm.valid" class="action-button">
+                    <ion-icon name="add-outline" slot="start" aria-hidden="true"></ion-icon>
+                    Create Project
+                  </ion-button>
+                  <ion-button expand="block" (click)="addCustomField()" color="secondary" class="action-button">
+                    <ion-icon name="add-outline" slot="start" aria-hidden="true"></ion-icon>
+                    Add Custom Field
+                  </ion-button>
+                </form>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+  </ion-content>
+</div>

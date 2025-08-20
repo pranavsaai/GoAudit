@@ -1,0 +1,244 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap');
+@import url('https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css');
+
+// Global Reset and Base Styles
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+ion-content {
+  --background: linear-gradient(135deg, #1a2a44 0%, #2c3e50 100%);
+  font-family: 'Roboto', sans-serif;
+  height: 100%;
+  overflow-y: auto;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(96, 165, 250, 0.4);
+    border-radius: 3px;
+  }
+}
+
+.signup-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 24px;
+  max-width: 500px;
+  margin: 0 auto;
+  animation: fadeInUp 0.5s ease forwards;
+
+  h1 {
+    color: #e2e8f0;
+    margin-bottom: 2rem;
+    font-size: 2.5rem;
+    font-weight: 600;
+    text-align: center;
+    letter-spacing: 0.5px;
+    animation: slideInDown 0.5s ease forwards;
+  }
+
+  form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  ion-item {
+    --background: #374151;
+    --border-radius: 10px;
+    --padding-start: 12px;
+    --inner-padding-end: 12px;
+    border: 1px solid #4b5563;
+    margin-bottom: 16px;
+    transition: all 0.3s ease;
+
+    &:hover {
+      --background: #4b5563;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    ion-icon {
+      font-size: 24px;
+      color: #60a5fa;
+      margin-right: 12px;
+    }
+
+    ion-input {
+      --color: #e2e8f0;
+      --placeholder-color: #9ca3af;
+      --placeholder-opacity: 0.8;
+      font-size: 16px;
+      font-weight: 400;
+    }
+
+    ion-select {
+      width: 100%;
+      --color: #e2e8f0;
+      --placeholder-color: #9ca3af;
+      --placeholder-opacity: 0.8;
+      font-size: 16px;
+      font-weight: 400;
+
+      &:hover {
+        --background: #6b7280;
+      }
+    }
+  }
+
+  ion-text[color="danger"] {
+    p {
+      font-size: 14px;
+      color: #ef4444;
+      text-align: center;
+      margin: 12px 0;
+      animation: fadeIn 0.3s ease forwards;
+    }
+  }
+
+  ion-button {
+    --border-radius: 10px;
+    --background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    --background-activated: linear-gradient(135deg, #166534 0%, #14532d 100%);
+    --box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    --color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    height: 48px;
+    margin-top: 16px;
+    transition: all 0.3s ease;
+
+    ion-icon {
+      font-size: 20px;
+      margin-right: 8px;
+    }
+
+    &:hover {
+      transform: translateY(-2px);
+      --box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    &[disabled] {
+      --background: #4b5563;
+      --color: #9ca3af;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+  }
+
+  p {
+    color: #d1d5db;
+    font-size: 1rem;
+    margin-top: 1.5rem;
+    text-align: center;
+
+    a {
+      color: #60a5fa;
+      text-decoration: none;
+      font-weight: 500;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+// Animations
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .signup-container {
+    padding: 16px;
+  }
+
+  ion-item {
+    margin-bottom: 12px;
+  }
+
+  ion-button {
+    height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .signup-container {
+    padding: 12px;
+
+    h1 {
+      font-size: 2rem;
+    }
+  }
+
+  ion-item {
+    ion-icon {
+      font-size: 20px;
+    }
+
+    ion-input, ion-select {
+      font-size: 14px;
+    }
+  }
+
+  ion-button {
+    font-size: 14px;
+    height: 40px;
+
+    ion-icon {
+      font-size: 18px;
+    }
+  }
+
+  ion-text[color="danger"] {
+    p {
+      font-size: 13px;
+    }
+  }
+
+  p {
+    font-size: 0.9rem;
+  }
+}

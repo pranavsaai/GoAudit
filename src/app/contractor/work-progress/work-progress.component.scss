@@ -1,0 +1,582 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap');
+@import url('https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css');
+
+// Global Reset and Base Styles
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar-menu {
+  --width: 280px;
+  --background: linear-gradient(135deg, #1a2a44 0%, #2c3e50 100%);
+  
+  ion-header {
+    background: transparent;
+
+    ion-toolbar {
+      --min-height: 64px;
+      --background: linear-gradient(135deg, #1a2a44 0%, #2c3e50 100%);
+      padding: 0 8px;
+
+      ion-title.menu-title {
+        padding: 12px 16px;
+
+        .logo-container {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+
+          .logo-icon {
+            font-size: 32px;
+            color: #60a5fa;
+            transition: transform 0.3s ease;
+          }
+
+          .logo-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: #e2e8f0;
+            letter-spacing: 0.5px;
+          }
+        }
+      }
+    }
+  }
+  
+  .sidebar-content {
+    --background: linear-gradient(135deg, #1a2a44 0%, #2c3e50 100%);
+    font-family: 'Roboto', sans-serif;
+    overflow-y: auto;
+    padding-bottom: 180px;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 3px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(96, 165, 250, 0.4);
+      border-radius: 3px;
+    }
+
+    .nav-section {
+      padding: 24px 0;
+
+      .section-header {
+        padding: 0 20px 12px;
+        span {
+          font-size: 13px;
+          font-weight: 600;
+          color: rgba(255, 255, 255, 0.6);
+          letter-spacing: 1px;
+          text-transform: uppercase;
+        }
+      }
+
+      .nav-items {
+        .nav-item {
+          margin: 6px 12px;
+          border-radius: 12px;
+          overflow: hidden;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          animation: slideInLeft 0.5s ease forwards;
+
+          &:hover {
+            transform: translateX(10px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+
+            .nav-item-bg {
+              opacity: 0.2;
+              transform: translateX(0);
+            }
+
+            .chevron {
+              transform: translateX(8px);
+              opacity: 1;
+            }
+
+            .icon-container {
+              transform: scale(1.1);
+              box-shadow: 0 0 10px rgba(96, 165, 250, 0.3);
+            }
+          }
+
+          .nav-item-content {
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            z-index: 2;
+            position: relative;
+
+            .icon-container {
+              width: 44px;
+              height: 44px;
+              border-radius: 12px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              margin-right: 14px;
+              transition: all 0.3s ease;
+
+              ion-icon {
+                font-size: 24px;
+              }
+            }
+
+            .nav-text {
+              flex: 1;
+              font-size: 16px;
+              font-weight: 500;
+              color: #e2e8f0;
+            }
+
+            .chevron {
+              font-size: 18px;
+              color: rgba(255, 255, 255, 0.5);
+              opacity: 0;
+              transform: translateX(-8px);
+              transition: all 0.3s ease;
+            }
+          }
+
+          .nav-item-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transform: translateX(-100%);
+            transition: all 0.3s ease;
+            z-index: 1;
+          }
+        }
+      }
+    }
+
+    .user-section {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: var(--width, 280px);
+      padding: 16px;
+      background: rgba(26, 42, 68, 0.95);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        transition: transform 0.3s ease;
+
+        &:hover {
+          transform: translateY(-2px);
+          background: rgba(255, 255, 255, 0.1);
+        }
+
+        .user-avatar {
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: transform 0.3s ease;
+
+          &:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
+          }
+
+          ion-icon {
+            font-size: 22px;
+            color: #ffffff;
+          }
+        }
+
+        .user-details {
+          h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin: 0;
+          }
+
+          p {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+            margin: 2px 0 0;
+          }
+        }
+      }
+    }
+  }
+}
+
+.main-toolbar {
+  --background: linear-gradient(135deg, #1a2a44 0%, #2c3e50 100%);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  padding: 0 8px;
+
+  .menu-btn {
+    --color: #60a5fa;
+    --border-radius: 10px;
+    --padding-start: 12px;
+    --padding-end: 12px;
+
+    ion-icon {
+      font-size: 28px;
+      transition: transform 0.3s ease;
+    }
+
+    &:hover {
+      ion-icon {
+        transform: rotate(90deg);
+      }
+    }
+  }
+
+  ion-title {
+    font-family: 'Roboto', sans-serif;
+    font-weight: 600;
+    font-size: 20px;
+    color: #e2e8f0;
+    padding: 0 12px;
+  }
+
+  .notification-btn {
+    position: relative;
+    --color: #60a5fa;
+    --border-radius: 10px;
+    --padding-start: 12px;
+    --padding-end: 12px;
+
+    ion-icon {
+      font-size: 26px;
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      background: #ef4444;
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      animation: pulse 2s infinite;
+    }
+  }
+}
+
+.main-content {
+  --background: #1e293b;
+  font-family: 'Roboto', sans-serif;
+  height: 100%;
+  overflow-y: auto;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(96, 165, 250, 0.4);
+    border-radius: 3px;
+  }
+}
+
+.task-container {
+  padding: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.task-card {
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  border: none;
+  background: #2d3748;
+  margin: 0 0 20px 0;
+  animation: fadeInUp 0.5s ease forwards;
+
+  &:hover {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+  }
+
+  ion-card-header {
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #374151 0%, #4b5563 100%);
+
+    .task-card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 22px;
+      font-weight: 600;
+      color: #e2e8f0;
+
+      .task-icon {
+        font-size: 28px;
+        color: #60a5fa;
+      }
+    }
+  }
+
+  ion-card-content {
+    padding: 20px;
+  }
+}
+
+.project-section {
+  margin-bottom: 24px;
+}
+
+.project-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #e2e8f0;
+  margin: 0 0 12px 0;
+  padding-left: 16px;
+}
+
+.notification-list, .task-list, .issue-list {
+  --ion-background-color: transparent;
+}
+
+.notification-item, .task-item, .issue-item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  border: 1px solid #4b5563;
+  background: #374151;
+  transition: all 0.3s ease;
+  animation: fadeInUp 0.5s ease forwards;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+  }
+
+  .notification-label, .task-label, .issue-label {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+  }
+
+  .notification-content, .task-content, .issue-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .notification-bullet, .task-bullet, .issue-bullet {
+    font-size: 24px;
+    color: #60a5fa;
+    line-height: 1.2;
+  }
+
+  .notification-details, .task-details, .issue-details {
+    flex: 1;
+  }
+
+  .notification-message, .task-description, .issue-description {
+    font-size: 16px;
+    font-weight: 500;
+    color: #e2e8f0;
+    margin: 0 0 4px 0;
+  }
+
+  .notification-meta, .task-meta, .issue-meta {
+    font-size: 14px;
+    color: #9ca3af;
+    margin: 2px 0;
+  }
+
+  .task-status-select, .issue-status-select {
+    max-width: 150px;
+    --padding-start: 12px;
+    --padding-end: 12px;
+    font-size: 14px;
+    --background: #4b5563;
+    --color: #e2e8f0;
+    border-radius: 8px;
+
+    &:hover {
+      --background: #6b7280;
+    }
+  }
+
+  .task-action-btn, .issue-action-btn {
+    --border-radius: 8px;
+    --padding-start: 12px;
+    --padding-end: 12px;
+    --background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    --background-activated: linear-gradient(135deg, #166534 0%, #14532d 100%);
+    --box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    height: 36px;
+    transition: all 0.3s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      --box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  &.no-tasks, &.no-issues {
+    --border: none;
+    --background: transparent;
+    text-align: center;
+    padding: 20px;
+
+    ion-label {
+      font-size: 16px;
+      color: #9ca3af;
+      font-weight: 500;
+    }
+  }
+}
+
+// Animations
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  }
+  70% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .sidebar-menu {
+    --width: 100%;
+  }
+
+  .task-container {
+    padding: 16px;
+  }
+
+  .task-card {
+    ion-card-header {
+      padding: 12px 16px;
+    }
+
+    ion-card-content {
+      padding: 16px;
+    }
+  }
+
+  .project-title {
+    font-size: 16px;
+    padding-left: 12px;
+  }
+
+  .notification-item, .task-item, .issue-item {
+    .notification-message, .task-description, .issue-description {
+      font-size: 15px;
+    }
+
+    .notification-meta, .task-meta, .issue-meta {
+      font-size: 13px;
+    }
+
+    .task-status-select, .issue-status-select {
+      max-width: 130px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .task-container {
+    padding: 12px;
+  }
+
+  .task-card {
+    .task-card-title {
+      font-size: 20px;
+
+      .task-icon {
+        font-size: 24px;
+      }
+    }
+  }
+
+  .project-title {
+    font-size: 15px;
+    padding-left: 10px;
+  }
+
+  .notification-item, .task-item, .issue-item {
+    .notification-message, .task-description, .issue-description {
+      font-size: 14px;
+    }
+
+    .notification-meta, .task-meta, .issue-meta {
+      font-size: 12px;
+    }
+
+    .task-status-select, .issue-status-select {
+      max-width: 120px;
+    }
+
+    .task-action-btn, .issue-action-btn {
+      height: 32px;
+    }
+  }
+}

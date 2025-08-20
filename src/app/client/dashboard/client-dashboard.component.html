@@ -1,0 +1,315 @@
+<ion-menu contentId="main-content" side="start" class="sidebar-menu" aria-label="Client Navigation Menu">
+  <ion-header>
+    <ion-toolbar color="dark">
+      <ion-title class="menu-title">
+        <div class="logo-container">
+          <ion-icon name="document-text-outline" class="logo-icon" aria-hidden="true"></ion-icon>
+          <span class="logo-text">Client Panel</span>
+        </div>
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+  
+  <ion-content class="sidebar-content">
+    <div class="nav-section">
+      <div class="section-header">
+        <span>NAVIGATION</span>
+      </div>
+      
+      <div class="nav-items">
+        <ion-menu-toggle auto-hide="false" *ngFor="let item of navItems; let i = index">
+          <div 
+            class="nav-item" 
+            [style.animation-delay]="(i * 0.1) + 's'"
+            (click)="navigateToPage(item.route, item.title)"
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="'Navigate to ' + item.title"
+            (keyup.enter)="navigateToPage(item.route, item.title)"
+          >
+            <div class="nav-item-content">
+              <div class="icon-container" [style.background-color]="item.color + '20'">
+                <ion-icon [name]="item.icon" [style.color]="item.color" aria-hidden="true"></ion-icon>
+              </div>
+              <span class="nav-text">{{ item.title }}</span>
+              <ion-icon name="chevron-forward-outline" class="chevron" aria-hidden="true"></ion-icon>
+            </div>
+            <div class="nav-item-bg" [style.background-color]="item.color"></div>
+          </div>
+        </ion-menu-toggle>
+      </div>
+    </div>
+    
+    <div class="user-section">
+      <div class="user-info">
+        <div class="user-avatar">
+          <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <div class="user-details">
+          <h4>{{ username || 'Client Admin' }}</h4>
+          <p>Project Management</p>
+        </div>
+      </div>
+    </div>
+  </ion-content>
+</ion-menu>
+
+<div class="ion-page" id="main-content">
+  <ion-header>
+    <ion-toolbar color="primary" class="main-toolbar">
+      <ion-buttons slot="start">
+        <ion-menu-button class="menu-btn" aria-label="Toggle navigation menu">
+          <ion-icon name="menu-outline"></ion-icon>
+        </ion-menu-button>
+      </ion-buttons>
+      <ion-title class="main-title">Client Dashboard</ion-title>
+      <ion-buttons slot="end">
+        <ion-button fill="clear" class="user-btn" aria-label="User profile">
+          <span>Welcome, {{ username || 'Guest' }}</span>
+        </ion-button>
+        <ion-button fill="clear" class="notification-btn" aria-label="Notifications, {{ notificationCount }} unread" (click)="openNotifications()">
+          <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
+          <div class="notification-badge">{{ notificationCount }}</div>
+        </ion-button>
+        <ion-button fill="clear" (click)="logout()" aria-label="Logout">
+          <ion-icon name="log-out-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content class="main-content">
+    <div class="dashboard-container">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <ion-card class="dashboard-card project-card">
+              <ion-card-header>
+                <ion-card-title>
+                  <ion-icon name="folder-outline" class="card-icon" aria-hidden="true"></ion-icon>
+                  Project Overview
+                </ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-list class="project-list">
+                  <ion-item *ngFor="let project of projects$ | async" class="project-item">
+                    <ion-label>
+                      <h2>{{ project.name }}</h2>
+                      <p class="status-badge" [class]="'status-' + project.status" [attr.aria-label]="'Project status: ' + project.status">
+                        {{ project.status | titlecase }}
+                      </p>
+                      <p>Budget: ${{ project.budget }} (Spent: ${{ project.budget ? project.budget : 0 }})</p>
+                      <p>Timeline: {{ project.timeline }}</p>
+                    </ion-label>
+                    <ion-button slot="end" (click)="viewProjectDetails(project.id)" color="primary" aria-label="View project details">
+                      View
+                    </ion-button>
+                    <ion-button slot="end" (click)="deleteProject(project.id)" color="danger" aria-label="Delete project">
+                      Delete
+                    </ion-button>
+                  </ion-item>
+                  <div *ngIf="!(projects$ | async)?.length" class="no-data">
+                    No projects available.
+                  </div>
+                </ion-list>
+                <ion-button 
+                  expand="block" 
+                  class="action-button"
+                  (click)="openCreateProjectModal()"
+                  aria-label="Create New Project"
+                >
+                  <ion-icon name="add-outline" slot="start" aria-hidden="true"></ion-icon>
+                  Create New Project
+                </ion-button>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+          
+          <ion-col size="12" size-md="6">
+            <ion-card class="dashboard-card metrics-card">
+              <ion-card-header>
+                <ion-card-title>
+                  <ion-icon name="analytics-outline" class="card-icon" aria-hidden="true"></ion-icon>
+                  Analytics
+                </ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <div class="chart-container" role="region" aria-label="Project analytics pie chart">
+                  <ngx-charts-pie-chart 
+                    [results]="chartData$ | async" 
+                    [legend]="true" 
+                    [labels]="true"
+                    [doughnut]="true"
+                    [arcWidth]="0.4"
+                    [gradient]="true"
+                    aria-label="Pie chart showing project status distribution (Accepted, Rejected, Active)"
+                  ></ngx-charts-pie-chart>
+                  <div *ngIf="!(chartData$ | async)?.length" class="no-data">
+                    No analytics data available.
+                  </div>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+        
+        <ion-row>
+          <ion-col size="12">
+            <ion-card class="dashboard-card alerts-card">
+              <ion-card-header>
+                <ion-card-title>
+                  <ion-icon name="alert-circle-outline" class="card-icon" aria-hidden="true"></ion-icon>
+                  Notifications
+                </ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-list class="alerts-list">
+                  <ion-item *ngFor="let notification of notifications$ | async" class="alert-item">
+                    <div class="alert-indicator" slot="start" aria-hidden="true"></div>
+                    <ion-label>
+                      <h3>{{ notification.message }}</h3>
+                      <p class="alert-date">{{ notification.date }}</p>
+                    </ion-label>
+                  </ion-item>
+                  <div *ngIf="!(notifications$ | async)?.length" class="no-data">
+                    No notifications available.
+                  </div>
+                </ion-list>
+                <ion-button expand="block" (click)="navigateToPage('/client/audit-monitoring', 'Audit Monitoring')" aria-label="View all audit monitoring details">
+                  View Audit Monitoring
+                </ion-button>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+
+        <ion-row>
+          <ion-col size="12">
+            <ion-card class="dashboard-card project-table-card">
+              <ion-card-header>
+                <ion-card-title>
+                  <ion-icon name="list-outline" class="card-icon" aria-hidden="true"></ion-icon>
+                  Project Details Table
+                </ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-table>
+                  <thead>
+                    <tr>
+                      <th>Project Name</th>
+                      <th>Assigned Auditor</th>
+                      <th>Contractor</th>
+                      <th>Time Period</th>
+                      <th>Report File</th>
+                      <th>Final File</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let project of projects$ | async">
+                      <td>{{ project.name }}</td>
+                      <td>{{ project.auditorId || 'Not Assigned' }}</td>
+                      <td>{{ project.contractorId || 'Not Assigned' }}</td>
+                      <td>{{ project.timeline }}</td>
+                      <td>
+                        <ion-button *ngIf="project.reports && project.reports.length > 0" (click)="viewReport(project.reports[0].url)" size="small" color="primary" aria-label="View report">
+                          View
+                        </ion-button>
+                        <span *ngIf="!project.reports || project.reports.length === 0">N/A</span>
+                      </td>
+                      <td>
+                        <ion-button *ngIf="project.documents && project.documents.length > 0" (click)="viewFinalFile(project.documents[0])" size="small" color="success" aria-label="View final file">
+                          View
+                        </ion-button>
+                        <span *ngIf="!project.documents || project.documents.length === 0">N/A</span>
+                      </td>
+                      <td>
+                        <ion-button (click)="deleteProject(project.id)" size="small" color="danger" aria-label="Delete project">
+                          Delete
+                        </ion-button>
+                      </td>
+                    </tr>
+                    <tr *ngIf="!(projects$ | async)?.length">
+                      <td colspan="9" class="no-data">No projects available.</td>
+                    </tr>
+                  </tbody>
+                </ion-table>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+
+        <ion-modal 
+          [isOpen]="isCreateProjectModalOpen" 
+          (didDismiss)="cancelCreateProject()"
+          aria-labelledby="create-project-title"
+        >
+          <ng-template>
+            <ion-header>
+              <ion-toolbar>
+                <ion-title id="create-project-title">Create New Project</ion-title>
+                <ion-buttons slot="end">
+                  <ion-button (click)="cancelCreateProject()" aria-label="Close modal">
+                    <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+                  </ion-button>
+                </ion-buttons>
+              </ion-toolbar>
+            </ion-header>
+            <ion-content class="ion-padding">
+              <form (ngSubmit)="createProject()" #projectForm>
+                <ion-item>
+                  <ion-label position="stacked">Project Name</ion-label>
+                  <ion-input [(ngModel)]="newProject.name" name="name" required aria-describedby="name-error"></ion-input>
+                  <div *ngIf="!newProject.name" id="name-error" class="error-text">Name is required</div>
+                </ion-item>
+                <ion-item>
+                  <ion-label position="stacked">Location</ion-label>
+                  <ion-input [(ngModel)]="newProject.location" name="location" required aria-describedby="location-error"></ion-input>
+                  <div *ngIf="!newProject.location" id="location-error" class="error-text">Location is required</div>
+                </ion-item>
+                <ion-item>
+                  <ion-label position="stacked">Scope</ion-label>
+                  <ion-textarea [(ngModel)]="newProject.scope" name="scope" required aria-describedby="scope-error"></ion-textarea>
+                  <div *ngIf="!newProject.scope" id="scope-error" class="error-text">Scope is required</div>
+                </ion-item>
+                <ion-item>
+                  <ion-label position="stacked">Budget ($)</ion-label>
+                  <ion-input type="number" [(ngModel)]="newProject.budget" name="budget" required aria-describedby="budget-error"></ion-input>
+                  <div *ngIf="!newProject.budget" id="budget-error" class="error-text">Budget is required</div>
+                </ion-item>
+                <ion-item>
+                  <ion-label position="stacked">Timeline</ion-label>
+                  <ion-input [(ngModel)]="newProject.timeline" name="timeline" required aria-describedby="timeline-error"></ion-input>
+                  <div *ngIf="!newProject.timeline" id="timeline-error" class="error-text">Timeline is required</div>
+                </ion-item>
+                <ion-item>
+                  <ion-label position="stacked">Quality Standards</ion-label>
+                  <ion-textarea [(ngModel)]="newProject.qualityStandards" name="qualityStandards" aria-describedby="quality-standards-error"></ion-textarea>
+                  <div *ngIf="!newProject.qualityStandards" id="quality-standards-error" class="error-text">Quality standards are recommended</div>
+                </ion-item>
+                <ion-item>
+                  <ion-label position="stacked">Choose Auditor</ion-label>
+                  <ion-searchbar [(ngModel)]="auditorSearchQuery" (ionChange)="filterAuditors()" placeholder="Search auditors..." name="auditorSearch" aria-label="Search auditors"></ion-searchbar>
+                  <ion-select [(ngModel)]="newProject.auditorId" name="auditorId" interface="popover" required aria-describedby="auditor-error">
+                    <ion-select-option *ngFor="let auditor of filteredAuditors" [value]="auditor.id">
+                      {{ auditor.username }}
+                    </ion-select-option>
+                    <div *ngIf="!filteredAuditors.length" class="no-data">No auditors found.</div>
+                  </ion-select>
+                  <div *ngIf="!newProject.auditorId" id="auditor-error" class="error-text">Auditor is required</div>
+                </ion-item>
+                <ion-item>
+                  <ion-label position="stacked">Documents</ion-label>
+                  <input type="file" (change)="onFileChange($event)" multiple accept="image/jpeg,image/png,application/pdf" aria-label="Upload project documents">
+                </ion-item>
+                <ion-button expand="block" type="submit" [disabled]="!newProject.name || !newProject.location || !newProject.scope || !newProject.budget || !newProject.timeline || !newProject.auditorId" aria-label="Submit project creation">
+                  Create Project
+                </ion-button>
+              </form>
+            </ion-content>
+          </ng-template>
+        </ion-modal>
+      </ion-grid>
+    </div>
+  </ion-content>
+</div>
